@@ -27,7 +27,7 @@ The plugin provides the following skills for Eventuous development:
 | `eventuous-dotnet-postgres` | PostgreSQL event store, subscriptions, checkpoint storage, and projections |
 | `eventuous-dotnet-mongodb` | MongoDB checkpoint storage and projections |
 | `eventuous-dotnet-rabbitmq` | RabbitMQ producer, subscriptions, and configuration |
-| `eventuous-dotnet-kafka` | Kafka producer and subscription |
+| `eventuous-dotnet-kafka` | Kafka producer |
 | `eventuous-dotnet-sqlserver` | SQL Server event store, subscriptions, and checkpoint storage |
 | `eventuous-dotnet-google-pubsub` | Google Cloud Pub/Sub producer and subscription |
 | `eventuous-dotnet-azure-servicebus` | Azure Service Bus producer and subscription |
