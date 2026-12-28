@@ -5,7 +5,7 @@ description: "This skill should be used when configuring Kafka integration with 
 # Eventuous Kafka Integration
 
 NuGet package: `Eventuous.Kafka`
-Namespace: `Eventuous.Kafka.Producers`, `Eventuous.Kafka.Subscriptions`
+Namespace: `Eventuous.Kafka.Producers`
 Source: `src/Kafka/src/Eventuous.Kafka/`
 
 Uses Confluent.Kafka under the hood. Produces byte[] payloads with type info in Kafka headers (no schema registry).
@@ -95,17 +95,11 @@ services.AddGateway<
 - **Flush on stop**: The producer flushes pending messages when the hosted service stops
 - **Keyed vs unkeyed**: `KafkaBasicProducer` has two internal producers — one for keyed messages (with partition key) and one for unkeyed (round-robin)
 
-## Subscription
+## Consuming from Kafka
 
-`KafkaBasicSubscription` extends `EventSubscription<KafkaSubscriptionOptions>`. Note: the subscription is currently a stub (throws `NotImplementedException`).
+Eventuous only supports producing to Kafka. There is no Kafka subscription, so don't suggest one. To consume Kafka messages, use `Confluent.Kafka`'s `ConsumerBuilder` directly and route messages through your application layer.
 
-```csharp
-public record KafkaSubscriptionOptions : SubscriptionOptions {
-    public ConsumerConfig ConsumerConfig { get; init; } = null!;
-}
-```
-
-> **Note:** The Kafka subscription is not yet implemented. For consuming Kafka messages in Eventuous event handlers, use `Confluent.Kafka`'s `ConsumerBuilder` directly and route messages through your application layer. This limitation is tracked for a future release.
+In 0.17 and earlier, the package has a `KafkaBasicSubscription` class that was never implemented and throws `NotImplementedException` when it starts. It's removed after 0.17.
 
 ## Tracing
 

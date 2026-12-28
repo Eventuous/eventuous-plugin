@@ -450,7 +450,7 @@ When working with specific infrastructure, also include the relevant skill for f
 - `eventuous-dotnet-sqlserver` - SQL Server event store, subscriptions
 - `eventuous-dotnet-mongodb` - MongoDB projections and checkpoint store
 - `eventuous-dotnet-rabbitmq` - RabbitMQ producer and subscription
-- `eventuous-dotnet-kafka` - Kafka producer and subscription
+- `eventuous-dotnet-kafka` - Kafka producer
 - `eventuous-dotnet-google-pubsub` - Google Pub/Sub producer and subscription
 - `eventuous-dotnet-azure-servicebus` - Azure Service Bus producer and subscription
 - `eventuous-dotnet-gateway` - Event gateway for cross-context routing
