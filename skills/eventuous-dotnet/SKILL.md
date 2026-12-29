@@ -357,7 +357,7 @@ public class PaymentsIntegrationHandler : EventHandler {
 }
 ```
 
-When an event handler throws, most subscriptions log the error and skip the event by default. Set `ThrowOnError = true` in the subscription options when events must not be skipped, as in this example. An event that can never be handled then keeps failing in a loop, unless the subscription can park or reject it. RabbitMQ requeues failed messages by default, even without `ThrowOnError`.
+When an event handler throws, most subscriptions log the error and skip the event by default. A handler like the one above therefore also needs `.Configure(x => x.ThrowOnError = true)` in the subscription registration, so a failed event isn't skipped. An event that can never be handled then keeps failing in a loop, unless the subscription can park or reject it. RabbitMQ requeues failed messages by default, even without `ThrowOnError`.
 
 The `IMessageConsumeContext<T>` provides: `Message`, `Stream`, `GlobalPosition`, `Metadata`, `CancellationToken`.
 
