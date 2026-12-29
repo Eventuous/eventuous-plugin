@@ -137,6 +137,8 @@ services.AddSubscription<StreamPersistentSubscription, StreamPersistentSubscript
 | `ResolveLinkTos` | bool | false | Resolve link events |
 | `Credentials` | UserCredentials? | null | Optional user credentials |
 
+`FailureHandler` is only called when `ThrowOnError` is `true`. Otherwise, failed events are logged and acknowledged. The default handler asks for a retry, and KurrentDB parks the event when the retries run out. After 0.17, the handler also receives errors for events that can't be deserialized; in 0.17 and earlier, such an event makes the subscription reconnect in a loop.
+
 ### AllPersistentSubscription (Persistent, $all Stream)
 
 Server-managed persistent subscription for the `$all` stream.

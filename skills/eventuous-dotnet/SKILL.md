@@ -220,7 +220,29 @@ if (result.Success) {
     var ok = result.Get();
     // ok.State, ok.Changes
 }
+
+// Or turn an error result into the original exception
+result.ThrowIfError();
 ```
+
+Never ignore the result: a rejected command doesn't throw.
+
+**After 0.17**, an error result is only returned for outcomes that callers act on, and everything else is thrown:
+
+| Case | Outcome |
+|---|---|
+| The command handler (`Act`/`ActAsync`) throws | Error result |
+| Missing stream with `ExpectedState.Existing` | Error result: `AggregateNotFoundException` (aggregate-based) or `StreamNotFound` (functional) |
+| Version conflict | Error result: `OptimisticConcurrencyException` |
+| No handler registered for the command | Throws `CommandHandlerNotFound<TCommand>` |
+| Any other failure to load or store events (store unavailable, unknown event type, serialization) | Throws |
+| Cancellation, including `OperationCanceledException` from the command handler | Throws |
+
+Exceptions from `GetId`, `GetStream`, and `AmendEvent` are thrown too, as they aren't part of the command handler.
+
+In 0.17 and earlier, most of these failures are returned as an error result, including a missing handler, an unavailable store, and cancellation.
+
+Custom event stores must throw `OptimisticConcurrencyException` for a version conflict and `StreamNotFound` for a missing stream, as command services recognise these outcomes by the exception type.
 
 ---
 
@@ -285,6 +307,8 @@ public class BookingCommandApi(ICommandService<BookingState> service)
 }
 ```
 
+Error results become problem details in both controllers and minimal API: 409 for `OptimisticConcurrencyException`, 404 for a missing aggregate (after 0.17, also for a missing stream), 400 for `DomainException`, and 500 for other exceptions. After 0.17, exceptions thrown by the command service go to the ASP.NET Core exception handling; use `AddProblemDetails()` and `UseExceptionHandler()` to get problem details for them.
+
 ### Minimal API with Auto-Discovery
 
 Annotate commands with `[HttpCommand]` and map them:
@@ -321,14 +345,19 @@ Extend `EventHandler` and register typed handlers:
 public class PaymentsIntegrationHandler : EventHandler {
     public PaymentsIntegrationHandler(ICommandService<BookingState> service) {
         On<BookingPaymentRecorded>(async ctx => {
-            await service.Handle(
+            var result = await service.Handle(
                 new RecordPayment(ctx.Message.BookingId, ctx.Message.Amount, ctx.Message.Currency),
                 ctx.CancellationToken
             );
+
+            // Fail the event handler if the command failed
+            result.ThrowIfError();
         });
     }
 }
 ```
+
+When an event handler throws, most subscriptions log the error and skip the event by default. Set `ThrowOnError = true` in the subscription options when events must not be skipped, as in this example. An event that can never be handled then keeps failing in a loop, unless the subscription can park or reject it. RabbitMQ requeues failed messages by default, even without `ThrowOnError`.
 
 The `IMessageConsumeContext<T>` provides: `Message`, `Stream`, `GlobalPosition`, `Metadata`, `CancellationToken`.
 
