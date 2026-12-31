@@ -190,7 +190,6 @@ KurrentDB itself does not provide a checkpoint store. For catch-up subscriptions
 - **MongoDB**: `MongoCheckpointStore` from `Eventuous.Projections.MongoDB`
 - **PostgreSQL**: `PostgresCheckpointStore` from `Eventuous.Postgresql`
 - **SQL Server**: `SqlServerCheckpointStore` from `Eventuous.SqlServer`
-- **Redis**: `RedisCheckpointStore` from `Eventuous.Redis`
 
 Register globally or per-subscription:
 
